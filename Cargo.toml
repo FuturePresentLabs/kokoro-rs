@@ -1,0 +1,37 @@
+[package]
+name = "kokoro-rs"
+description = "Kokoro TTS in Rust: text → phonemes (espeak-ng) → ONNX (ort) → 24 kHz WAV."
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# The Kokoro vocab (phoneme → token id) is embedded from vocab.json.
+serde_json = "1"
+# ONNX inference (Kokoro model) + the voices.bin (npz) load. Behind `synth`.
+ort = { version = "=2.0.0-rc.12", optional = true }
+ndarray = { version = "0.16", optional = true }
+ndarray-npy = { version = "0.9", optional = true }
+
+[features]
+default = []
+# The espeak-ng g2p (text → IPA phonemes) via FFI to libespeak-ng. Needs the
+# system lib at link time (brew install espeak-ng / apt install libespeak-ng-dev).
+espeak = []
+# The full text→speech synth: espeak g2p + ONNX (ort) + voices + WAV. Links
+# libonnxruntime (ort downloads a prebuilt) and libespeak-ng.
+synth = ["espeak", "dep:ort", "dep:ndarray", "dep:ndarray-npy"]
+
+[lib]
+doctest = false
+
+# The example needs the full synth stack (ort + espeak), so it's skipped by a
+# plain `--all-targets` build unless `synth` is enabled.
+[[example]]
+name = "synth"
+required-features = ["synth"]
+
+# The CLI needs the full synth stack too.
+[[bin]]
+name = "kokoro-cli"
+path = "src/bin/kokoro-cli.rs"
+required-features = ["synth"]
