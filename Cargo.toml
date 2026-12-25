@@ -9,8 +9,8 @@ edition = "2021"
 serde_json = "1"
 # ONNX inference (Kokoro model) + the voices.bin (npz) load. Behind `synth`.
 ort = { version = "=2.0.0-rc.12", optional = true }
-ndarray = { version = "0.16", optional = true }
-ndarray-npy = { version = "0.9", optional = true }
+ndarray = { version = "0.17", optional = true }
+ndarray-npy = { version = "0.11", optional = true }
 
 [features]
 default = []
